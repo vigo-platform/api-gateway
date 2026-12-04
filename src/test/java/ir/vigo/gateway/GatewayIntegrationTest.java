@@ -51,6 +51,7 @@ class GatewayIntegrationTest {
     private static final HttpServer USER = startStub("user");
     private static final HttpServer STORAGE = startStub("storage");
     private static final HttpServer NOTIFICATION = startStub("notification");
+    private static final HttpServer ORDER = startStub("order");
     private final HttpClient client = HttpClient.newHttpClient();
     @Autowired Environment environment;
 
@@ -60,6 +61,10 @@ class GatewayIntegrationTest {
         registry.add("USER_PORT", () -> USER.getAddress().getPort());
         registry.add("STORAGE_PORT", () -> STORAGE.getAddress().getPort());
         registry.add("NOTIFICATION_PORT", () -> NOTIFICATION.getAddress().getPort());
+        registry.add("ORDER_SCHEME", () -> "http");
+        registry.add("ORDER_HOST", () -> "127.0.0.1");
+        registry.add("ORDER_PORT", () -> ORDER.getAddress().getPort());
+        registry.add("ORDER_ROUTE_PREFIX", () -> "/api/v1/orders");
         registry.add("GATEWAY_RESPONSE_TIMEOUT", () -> "500ms");
         registry.add("GATEWAY_CONNECT_TIMEOUT_MS", () -> "300");
     }
@@ -107,6 +112,7 @@ class GatewayIntegrationTest {
         USER.stop(0);
         STORAGE.stop(0);
         NOTIFICATION.stop(0);
+        ORDER.stop(0);
         EXECUTOR.shutdownNow();
     }
 
@@ -262,6 +268,21 @@ class GatewayIntegrationTest {
                 .matches("00-" + traceId + "-(?!" + parentSpanId + ")[0-9a-f]{16}-0[13]");
     }
 
+    @ParameterizedTest
+    @CsvSource({"GET, /api/v1/orders?status=WAITING_PAYMENT&page=1",
+            "GET, /api/v1/orders/42", "POST, /api/v1/orders/42/fake-payment"})
+    void forwardsOrderRequestsWithOriginalPathAndMethod(String method, String path) throws Exception {
+        HttpResponse<String> response = send(request(path)
+                .header("Authorization", "Bearer synthetic-token")
+                .method(method, HttpRequest.BodyPublishers.noBody()));
+
+        assertThat(response.statusCode()).isEqualTo(202);
+        assertThat(response.headers().firstValue("X-Upstream")).contains("order");
+        assertThat(REQUESTS.poll(2, TimeUnit.SECONDS))
+                .extracting(Captured::method, Captured::uri, Captured::authorization)
+                .containsExactly(method, path, "Bearer synthetic-token");
+    }
+
     @Test void generatesAndPropagatesMissingId() throws Exception {
         HttpResponse<String> response = send(request("/api/v1/auth/settings"));
         assertThat(response.statusCode()).isEqualTo(202);
@@ -348,7 +369,8 @@ class GatewayIntegrationTest {
 
     @Test void missingRouteReturns404WithoutCallingDownstream() throws Exception {
         for (String path : List.of("/does-not-exist", "/__stub/test", "/api/v1/users-other", "/api/v1/media",
-                "/api/v1/notifications", "/internal/v1/users/user-id/summary", "/.well-known/other.json",
+                "/api/v1/notifications", "/api/v1/order", "/api/v1/orders-other",
+                "/internal/v1/users/user-id/summary", "/.well-known/other.json",
                 "/.well-known/jwks.json/", "/.well-known/jwks.json/child",
                 "/api/v1/auth/../private", "/api/v1/auth/%2e%2e/private", "/api/v1/auth/%2fprivate")) {
             HttpResponse<String> response = send(request(path).header("X-Request-Id", "missing-route"));

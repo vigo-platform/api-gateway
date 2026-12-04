@@ -11,6 +11,7 @@ scheme, host, and port in `.env`.
 | User | `/api/v1/users`, `/api/v1/coaches`, `/api/v1/admin/coaches` | `http://user:8081` |
 | Storage | `/api/v1/files` | `http://storage:8083` |
 | Notification | `/api/v1/notification` | `http://notification:8085` |
+| Order | `/api/v1/orders` | `http://order:8086` |
 | API Gateway | `/actuator/health`, `/actuator/info` | Served locally |
 
 For deployments where the reverse proxy forwards only `/api/v1/` to Gateway,
@@ -25,3 +26,7 @@ Notification serves `GET /api/v1/notification/notifications`,
 `NOTIFICATION_IN_APP_ENABLED`. Gateway forwards the original path and bearer
 token. Notification verifies the JWT and authorizes access to the user's
 notifications. Notification's `/actuator/**` endpoints sit outside its Gateway prefix.
+
+Order serves `GET /api/v1/orders`, `GET /api/v1/orders/{order_id}`, and
+`POST /api/v1/orders/{order_id}/fake-payment`. Gateway forwards the path,
+query parameters, and bearer token intact.

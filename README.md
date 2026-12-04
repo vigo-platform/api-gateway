@@ -13,7 +13,7 @@ Use plain `NAME=value` lines. The local file is ignored by Git and Docker builds
 ```bash
 cp -n .env.example .env
 SERVER_PORT=8088 AUTH_HOST=127.0.0.1 USER_HOST=127.0.0.1 STORAGE_HOST=127.0.0.1 \
-  NOTIFICATION_HOST=127.0.0.1 \
+  NOTIFICATION_HOST=127.0.0.1 ORDER_HOST=127.0.0.1 \
   sh ./mvnw spring-boot:run
 ```
 
@@ -24,6 +24,10 @@ on the shared network. Set `NOTIFICATION_SCHEME`, `NOTIFICATION_HOST`,
 `NOTIFICATION_PORT`, and `NOTIFICATION_ROUTE_PREFIX` when configuring Gateway.
 The development example uses `http://notification:8085` and `/api/v1/notification`.
 Notification must listen on the configured port and run with its IN_APP REST API enabled.
+
+The Order route defaults to `http://order:8086` for `/api/v1/orders` and its
+descendants. Its settings are `ORDER_SCHEME`, `ORDER_HOST`, `ORDER_PORT`, and
+`ORDER_ROUTE_PREFIX`.
 
 Gateway forwards the full path, query, method, body, and `Authorization` header.
 The upstream services validate credentials and apply their own access policies.

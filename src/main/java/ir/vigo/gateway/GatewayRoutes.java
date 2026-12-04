@@ -47,12 +47,16 @@ class GatewayRoutes {
                 .route("notification", route -> route.path(settings.notificationPrefix(), settings.notificationPrefix() + "/**")
                         .and().predicate(GatewayRoutes::isUnambiguousPath)
                         .uri(settings.notificationOrigin()))
+                .route("order", route -> route.path(settings.orderPrefix(), settings.orderPrefix() + "/**")
+                        .and().predicate(GatewayRoutes::isUnambiguousPath)
+                        .uri(settings.orderOrigin()))
                 .build();
         log.atInfo().addKeyValue("event", "gateway_routes_configured")
                 .addKeyValue("auth_origin", settings.authOrigin().toString())
                 .addKeyValue("user_origin", settings.userOrigin().toString())
                 .addKeyValue("storage_origin", settings.storageOrigin().toString())
                 .addKeyValue("notification_origin", settings.notificationOrigin().toString())
+                .addKeyValue("order_origin", settings.orderOrigin().toString())
                 .log("Gateway routes configured.");
         return routes;
     }
@@ -84,7 +88,8 @@ class GatewayRoutes {
     record Settings(URI authOrigin, String authPrefix, String authJwksPath,
                     URI userOrigin, String userPrefix, String coachesPrefix, String adminCoachesPrefix,
                     URI storageOrigin, String storagePrefix, int storageResponseTimeoutMs,
-                    URI notificationOrigin, String notificationPrefix) {
+                    URI notificationOrigin, String notificationPrefix,
+                    URI orderOrigin, String orderPrefix) {
         private static final Pattern API_PREFIX = Pattern.compile("/api/v1(?:/[a-z0-9][a-z0-9-]*)+");
         private static final Pattern WELL_KNOWN_JSON_PATH = Pattern.compile("/\\.well-known/[a-z0-9][a-z0-9-]*\\.json");
 
@@ -93,6 +98,7 @@ class GatewayRoutes {
             validateOrigin(userOrigin, "USER");
             validateOrigin(storageOrigin, "STORAGE");
             validateOrigin(notificationOrigin, "NOTIFICATION");
+            validateOrigin(orderOrigin, "ORDER");
             if (authJwksPath == null || !WELL_KNOWN_JSON_PATH.matcher(authJwksPath).matches()) {
                 throw new IllegalArgumentException("AUTH_JWKS_PATH must be a literal JSON path under /.well-known/");
             }
@@ -105,7 +111,7 @@ class GatewayRoutes {
             }
 
             List<String> prefixes = List.of(authPrefix, userPrefix, coachesPrefix, adminCoachesPrefix, storagePrefix,
-                    notificationPrefix);
+                    notificationPrefix, orderPrefix);
             for (int index = 0; index < prefixes.size(); index++) {
                 String prefix = prefixes.get(index);
                 if (!API_PREFIX.matcher(prefix).matches()) {

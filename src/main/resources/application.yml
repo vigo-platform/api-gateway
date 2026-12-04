@@ -31,6 +31,8 @@ gateway:
     storage-response-timeout-ms: ${STORAGE_RESPONSE_TIMEOUT_MS:120000}
     notification-origin: ${NOTIFICATION_SCHEME}://${NOTIFICATION_HOST}:${NOTIFICATION_PORT}
     notification-prefix: ${NOTIFICATION_ROUTE_PREFIX}
+    order-origin: ${ORDER_SCHEME:http}://${ORDER_HOST:order}:${ORDER_PORT:8086}
+    order-prefix: ${ORDER_ROUTE_PREFIX:/api/v1/orders}
 management:
   tracing:
     sampling:

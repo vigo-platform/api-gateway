@@ -33,7 +33,7 @@ class GatewayRoutesSettingsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/auth", "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches",
-            "/api/v1/files", "/api/v1/files/notifications", "/api/v1/admin"})
+            "/api/v1/files", "/api/v1/files/notifications", "/api/v1/admin", "/api/v1/orders"})
     void rejectsNotificationPrefixOverlaps(String prefix) {
         assertThatIllegalArgumentException().isThrownBy(() -> settings(ORIGIN, prefix))
                 .withMessageContaining("Overlapping Gateway route prefixes").withMessageContaining(prefix);
@@ -42,6 +42,7 @@ class GatewayRoutesSettingsTest {
     private static GatewayRoutes.Settings settings(URI notificationOrigin, String notificationPrefix) {
         return new GatewayRoutes.Settings(ORIGIN, "/api/v1/auth", "/.well-known/jwks.json",
                 ORIGIN, "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches",
-                ORIGIN, "/api/v1/files", 5000, notificationOrigin, notificationPrefix);
+                ORIGIN, "/api/v1/files", 5000, notificationOrigin, notificationPrefix,
+                ORIGIN, "/api/v1/orders");
     }
 }
