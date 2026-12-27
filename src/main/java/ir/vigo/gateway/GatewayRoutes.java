@@ -37,7 +37,8 @@ class GatewayRoutes {
                 .route("user", route -> route.path(
                                 settings.userPrefix(), settings.userPrefix() + "/**",
                                 settings.coachesPrefix(), settings.coachesPrefix() + "/**",
-                                settings.adminCoachesPrefix(), settings.adminCoachesPrefix() + "/**")
+                                settings.adminCoachesPrefix(), settings.adminCoachesPrefix() + "/**",
+                                settings.programCatalogPrefix(), settings.programCatalogPrefix() + "/**")
                         .and().predicate(GatewayRoutes::isUnambiguousPath)
                         .uri(settings.userOrigin()))
                 .route("storage", route -> route.path(settings.storagePrefix(), settings.storagePrefix() + "/**")
@@ -87,6 +88,7 @@ class GatewayRoutes {
     @ConfigurationProperties("gateway.routes")
     record Settings(URI authOrigin, String authPrefix, String authJwksPath,
                     URI userOrigin, String userPrefix, String coachesPrefix, String adminCoachesPrefix,
+                    String programCatalogPrefix,
                     URI storageOrigin, String storagePrefix, int storageResponseTimeoutMs,
                     URI notificationOrigin, String notificationPrefix,
                     URI orderOrigin, String orderPrefix) {
@@ -110,8 +112,8 @@ class GatewayRoutes {
                 throw new IllegalArgumentException("NOTIFICATION_ROUTE_PREFIX must be a literal path under /api/v1/");
             }
 
-            List<String> prefixes = List.of(authPrefix, userPrefix, coachesPrefix, adminCoachesPrefix, storagePrefix,
-                    notificationPrefix, orderPrefix);
+            List<String> prefixes = List.of(authPrefix, userPrefix, coachesPrefix, adminCoachesPrefix,
+                    programCatalogPrefix, storagePrefix, notificationPrefix, orderPrefix);
             for (int index = 0; index < prefixes.size(); index++) {
                 String prefix = prefixes.get(index);
                 if (!API_PREFIX.matcher(prefix).matches()) {

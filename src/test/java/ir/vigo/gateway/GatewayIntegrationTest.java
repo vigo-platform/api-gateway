@@ -219,11 +219,15 @@ class GatewayIntegrationTest {
     }
 
     @Test void routesEachUserAndStoragePrefixAndItsSubpaths() throws Exception {
-        Map<String, String> routes = Map.of(
-                "/api/v1/users", "user", "/api/v1/users/me", "user",
-                "/api/v1/coaches", "user", "/api/v1/coaches/me/profile", "user",
-                "/api/v1/admin/coaches", "user", "/api/v1/admin/coaches/coach-id/approve", "user",
-                "/api/v1/files", "storage", "/api/v1/files/file-id/download?version=2", "storage");
+        Map<String, String> routes = Map.ofEntries(
+                Map.entry("/api/v1/users", "user"), Map.entry("/api/v1/users/me", "user"),
+                Map.entry("/api/v1/coaches", "user"), Map.entry("/api/v1/coaches/me/profile", "user"),
+                Map.entry("/api/v1/admin/coaches", "user"), Map.entry("/api/v1/admin/coaches/coach-id/approve", "user"),
+                Map.entry("/api/v1/program-catalog", "user"),
+                Map.entry("/api/v1/program-catalog/exercises?q=squat&category=STRENGTH", "user"),
+                Map.entry("/api/v1/program-catalog/foods?page=0&size=20", "user"),
+                Map.entry("/api/v1/program-catalog/supplements", "user"),
+                Map.entry("/api/v1/files", "storage"), Map.entry("/api/v1/files/file-id/download?version=2", "storage"));
         for (var route : routes.entrySet()) {
             HttpResponse<String> response = send(request(route.getKey()));
             assertThat(response.statusCode()).isEqualTo(202);
@@ -369,7 +373,7 @@ class GatewayIntegrationTest {
 
     @Test void missingRouteReturns404WithoutCallingDownstream() throws Exception {
         for (String path : List.of("/does-not-exist", "/__stub/test", "/api/v1/users-other", "/api/v1/media",
-                "/api/v1/notifications", "/api/v1/order", "/api/v1/orders-other",
+                "/api/v1/notifications", "/api/v1/order", "/api/v1/orders-other", "/api/v1/program-catalog-other",
                 "/internal/v1/users/user-id/summary", "/.well-known/other.json",
                 "/.well-known/jwks.json/", "/.well-known/jwks.json/child",
                 "/api/v1/auth/../private", "/api/v1/auth/%2e%2e/private", "/api/v1/auth/%2fprivate")) {

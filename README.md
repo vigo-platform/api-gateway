@@ -29,6 +29,11 @@ The Order route defaults to `http://order:8086` for `/api/v1/orders` and its
 descendants. Its settings are `ORDER_SCHEME`, `ORDER_HOST`, `ORDER_PORT`, and
 `ORDER_ROUTE_PREFIX`.
 
+The User route also exposes the program catalogue prefix, which defaults to
+`/api/v1/program-catalog` and its descendants and can be overridden with
+`USER_PROGRAM_CATALOG_ROUTE_PREFIX`. The User service registers these endpoints
+only when `app.dynamic-program.enabled` (env `DYNAMIC_PROGRAM_ENABLED`) is true.
+
 Gateway forwards the full path, query, method, body, and `Authorization` header.
 The upstream services validate credentials and apply their own access policies.
 Connection and response timeouts are configurable. Storage has its own response

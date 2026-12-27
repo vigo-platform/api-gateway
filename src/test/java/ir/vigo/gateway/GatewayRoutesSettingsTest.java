@@ -33,15 +33,28 @@ class GatewayRoutesSettingsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/auth", "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches",
+            "/api/v1/program-catalog", "/api/v1/program-catalog/exercises",
             "/api/v1/files", "/api/v1/files/notifications", "/api/v1/admin", "/api/v1/orders"})
     void rejectsNotificationPrefixOverlaps(String prefix) {
         assertThatIllegalArgumentException().isThrownBy(() -> settings(ORIGIN, prefix))
                 .withMessageContaining("Overlapping Gateway route prefixes").withMessageContaining(prefix);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "/program-catalog", "/api/v1/program-catalog/", "/api/v1/program-catalog/**"})
+    void rejectsInvalidProgramCatalogPrefix(String prefix) {
+        assertThatIllegalArgumentException().isThrownBy(() -> settings(ORIGIN, "/api/v1/notification", prefix))
+                .withMessageContaining("Gateway route prefixes must be literal paths under /api/v1/");
+    }
+
     private static GatewayRoutes.Settings settings(URI notificationOrigin, String notificationPrefix) {
+        return settings(notificationOrigin, notificationPrefix, "/api/v1/program-catalog");
+    }
+
+    private static GatewayRoutes.Settings settings(URI notificationOrigin, String notificationPrefix,
+                                                   String programCatalogPrefix) {
         return new GatewayRoutes.Settings(ORIGIN, "/api/v1/auth", "/.well-known/jwks.json",
-                ORIGIN, "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches",
+                ORIGIN, "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches", programCatalogPrefix,
                 ORIGIN, "/api/v1/files", 5000, notificationOrigin, notificationPrefix,
                 ORIGIN, "/api/v1/orders");
     }
