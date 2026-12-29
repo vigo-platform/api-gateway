@@ -29,6 +29,11 @@ The Order route defaults to `http://order:8086` for `/api/v1/orders` and its
 descendants. Its settings are `ORDER_SCHEME`, `ORDER_HOST`, `ORDER_PORT`, and
 `ORDER_ROUTE_PREFIX`.
 
+The User route covers `/api/v1/users`, `/api/v1/coaches`, and the complete
+`/api/v1/admin` prefix (including `/api/v1/admin/dashboard`). Override the admin
+prefix with `USER_ADMIN_ROUTE_PREFIX`, which replaces the old
+`USER_ADMIN_COACHES_ROUTE_PREFIX` setting.
+
 The User route also exposes the program catalogue prefix, which defaults to
 `/api/v1/program-catalog` and its descendants and can be overridden with
 `USER_PROGRAM_CATALOG_ROUTE_PREFIX`. The User service registers these endpoints

@@ -54,7 +54,7 @@ class GatewayRoutesSettingsTest {
     private static GatewayRoutes.Settings settings(URI notificationOrigin, String notificationPrefix,
                                                    String programCatalogPrefix) {
         return new GatewayRoutes.Settings(ORIGIN, "/api/v1/auth", "/.well-known/jwks.json",
-                ORIGIN, "/api/v1/users", "/api/v1/coaches", "/api/v1/admin/coaches", programCatalogPrefix,
+                ORIGIN, "/api/v1/users", "/api/v1/coaches", "/api/v1/admin", programCatalogPrefix,
                 ORIGIN, "/api/v1/files", 5000, notificationOrigin, notificationPrefix,
                 ORIGIN, "/api/v1/orders");
     }

@@ -37,7 +37,7 @@ class GatewayRoutes {
                 .route("user", route -> route.path(
                                 settings.userPrefix(), settings.userPrefix() + "/**",
                                 settings.coachesPrefix(), settings.coachesPrefix() + "/**",
-                                settings.adminCoachesPrefix(), settings.adminCoachesPrefix() + "/**",
+                                settings.adminPrefix(), settings.adminPrefix() + "/**",
                                 settings.programCatalogPrefix(), settings.programCatalogPrefix() + "/**")
                         .and().predicate(GatewayRoutes::isUnambiguousPath)
                         .uri(settings.userOrigin()))
@@ -87,7 +87,7 @@ class GatewayRoutes {
 
     @ConfigurationProperties("gateway.routes")
     record Settings(URI authOrigin, String authPrefix, String authJwksPath,
-                    URI userOrigin, String userPrefix, String coachesPrefix, String adminCoachesPrefix,
+                    URI userOrigin, String userPrefix, String coachesPrefix, String adminPrefix,
                     String programCatalogPrefix,
                     URI storageOrigin, String storagePrefix, int storageResponseTimeoutMs,
                     URI notificationOrigin, String notificationPrefix,
@@ -112,7 +112,7 @@ class GatewayRoutes {
                 throw new IllegalArgumentException("NOTIFICATION_ROUTE_PREFIX must be a literal path under /api/v1/");
             }
 
-            List<String> prefixes = List.of(authPrefix, userPrefix, coachesPrefix, adminCoachesPrefix,
+            List<String> prefixes = List.of(authPrefix, userPrefix, coachesPrefix, adminPrefix,
                     programCatalogPrefix, storagePrefix, notificationPrefix, orderPrefix);
             for (int index = 0; index < prefixes.size(); index++) {
                 String prefix = prefixes.get(index);

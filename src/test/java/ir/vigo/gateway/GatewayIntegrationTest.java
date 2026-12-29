@@ -222,6 +222,7 @@ class GatewayIntegrationTest {
         Map<String, String> routes = Map.ofEntries(
                 Map.entry("/api/v1/users", "user"), Map.entry("/api/v1/users/me", "user"),
                 Map.entry("/api/v1/coaches", "user"), Map.entry("/api/v1/coaches/me/profile", "user"),
+                Map.entry("/api/v1/admin", "user"), Map.entry("/api/v1/admin/dashboard", "user"),
                 Map.entry("/api/v1/admin/coaches", "user"), Map.entry("/api/v1/admin/coaches/coach-id/approve", "user"),
                 Map.entry("/api/v1/program-catalog", "user"),
                 Map.entry("/api/v1/program-catalog/exercises?q=squat&category=STRENGTH", "user"),
@@ -229,15 +230,18 @@ class GatewayIntegrationTest {
                 Map.entry("/api/v1/program-catalog/supplements", "user"),
                 Map.entry("/api/v1/files", "storage"), Map.entry("/api/v1/files/file-id/download?version=2", "storage"));
         for (var route : routes.entrySet()) {
-            HttpResponse<String> response = send(request(route.getKey()));
+            HttpResponse<String> response = send(request(route.getKey()).header("Authorization", "Bearer synthetic-token"));
             assertThat(response.statusCode()).isEqualTo(202);
             assertThat(response.headers().firstValue("X-Upstream")).contains(route.getValue());
-            assertThat(REQUESTS.poll(2, TimeUnit.SECONDS).uri()).isEqualTo(route.getKey());
+            assertThat(REQUESTS.poll(2, TimeUnit.SECONDS))
+                    .extracting(Captured::method, Captured::uri, Captured::authorization)
+                    .containsExactly("GET", route.getKey(), "Bearer synthetic-token");
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/notification", "/api/v1/notification/notifications/unread-count",
+    @ValueSource(strings = {"/api/v1/notification", "/api/v1/notification/notifications",
+            "/api/v1/notification/notifications/unread-count",
             "/api/v1/notification/notifications?page=0&size=20&tag=a%20b&tag=%2F%2B"})
     void forwardsNotificationGetsWithFullPathAndQuery(String path) throws Exception {
         HttpResponse<String> response = send(request(path).header("Authorization", "Bearer synthetic-token"));
@@ -374,6 +378,7 @@ class GatewayIntegrationTest {
     @Test void missingRouteReturns404WithoutCallingDownstream() throws Exception {
         for (String path : List.of("/does-not-exist", "/__stub/test", "/api/v1/users-other", "/api/v1/media",
                 "/api/v1/notifications", "/api/v1/order", "/api/v1/orders-other", "/api/v1/program-catalog-other",
+                "/api/v1/admin-other/dashboard", "/api/v1/admin/../private", "/api/v1/admin/%2e%2e/private",
                 "/internal/v1/users/user-id/summary", "/.well-known/other.json",
                 "/.well-known/jwks.json/", "/.well-known/jwks.json/child",
                 "/api/v1/auth/../private", "/api/v1/auth/%2e%2e/private", "/api/v1/auth/%2fprivate")) {

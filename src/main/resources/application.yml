@@ -25,13 +25,13 @@ gateway:
     user-origin: ${USER_SCHEME}://${USER_HOST}:${USER_PORT}
     user-prefix: ${USER_ROUTE_PREFIX}
     coaches-prefix: ${USER_COACHES_ROUTE_PREFIX}
-    admin-coaches-prefix: ${USER_ADMIN_COACHES_ROUTE_PREFIX}
+    admin-prefix: ${USER_ADMIN_ROUTE_PREFIX:/api/v1/admin}
     program-catalog-prefix: ${USER_PROGRAM_CATALOG_ROUTE_PREFIX:/api/v1/program-catalog}
     storage-origin: ${STORAGE_SCHEME}://${STORAGE_HOST}:${STORAGE_PORT}
     storage-prefix: ${STORAGE_ROUTE_PREFIX}
     storage-response-timeout-ms: ${STORAGE_RESPONSE_TIMEOUT_MS:120000}
     notification-origin: ${NOTIFICATION_SCHEME}://${NOTIFICATION_HOST}:${NOTIFICATION_PORT}
-    notification-prefix: ${NOTIFICATION_ROUTE_PREFIX}
+    notification-prefix: ${NOTIFICATION_ROUTE_PREFIX:/api/v1/notification}
     order-origin: ${ORDER_SCHEME:http}://${ORDER_HOST:order}:${ORDER_PORT:8086}
     order-prefix: ${ORDER_ROUTE_PREFIX:/api/v1/orders}
 management:
